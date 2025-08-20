@@ -1,0 +1,5 @@
+wurzel
+pymongo
+requests
+pandas
+qdrant-client
