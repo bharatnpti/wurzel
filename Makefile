@@ -11,29 +11,21 @@ SHELL := bash
 
 ifeq ($(OS),Windows_NT)
 	PY  ?= $(VENV)/Scripts/python.exe
-	PIP ?= $(VENV)/Scripts/pip.exe
-	UV  ?= $(VENV)/Scripts/uv.exe
+	UV  ?= uv
 else
 	PY  ?= $(VENV)/bin/python
-	PIP ?= $(VENV)/bin/pip
-	UV  ?= $(VENV)/bin/uv
+	UV  ?= uv
 endif
 
 
 build: install
 	$(PY) -m build .
 
-$(VENV)/touchfile: pyproject.toml $(UV)
-	$(UV) --no-progress pip install -r pyproject.toml --all-extras
-	@echo "Installing direct dependencies from DIRECT_REQUIREMENTS.txt..."
-	$(UV) --no-progress pip install -r DIRECT_REQUIREMENTS.txt
+$(VENV)/touchfile: pyproject.toml $(PY)
+	$(UV) pip install --no-progress -r pyproject.toml --all-extras
 	@$(shell if [ "$(OS)" = "Windows_NT" ]; then echo type nul > $(VENV)\\touchfile; else echo touch $(VENV)/touchfile; fi)
 $(PY):
-	$(SYSTEM_PYTHON) -m venv $(VENV)
-
-$(UV): $(PY)
-	$(PIP) install --upgrade pip
-	$(PIP) install uv
+	$(UV) venv -p $(SYSTEM_PYTHON) $(VENV)
 
 install: $(VENV)/touchfile
 
