@@ -1,0 +1,29 @@
+[project]
+name = "my-rag-pipeline"
+version = "0.1.0"
+description = "RAG Pipeline with MongoDB and Qdrant integration"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "wurzel",
+    "pymongo",
+    "requests",
+    "pandas",
+    "qdrant-client",
+    "pandera",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["my_rag_pipeline"]
+
+[tool.uv]
+dev-dependencies = [
+    "pytest",
+    "black",
+    "flake8",
+    "mypy",
+]

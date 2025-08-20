@@ -19,7 +19,13 @@ class ExternalEmbeddingSettings(Settings):
     api_key: str | None = None
 
 
-class ExternalEmbeddingStep(TypedStep[ExternalEmbeddingSettings, list[MarkdownDataContract], DataFrame[EmbeddingResult]]):
+class ExternalEmbeddingStep(
+    TypedStep[
+        ExternalEmbeddingSettings,
+        list[MarkdownDataContract],
+        DataFrame[EmbeddingResult],
+    ]
+):
     """
     A step that calls an external service to create embeddings.
     """
@@ -42,7 +48,7 @@ class ExternalEmbeddingStep(TypedStep[ExternalEmbeddingSettings, list[MarkdownDa
                     self.settings.embedding_service_url,
                     json={"text": doc.md},
                     headers=headers,
-                    timeout=60
+                    timeout=60,
                 )
                 response.raise_for_status()
                 vector = response.json()["embedding"]

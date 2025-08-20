@@ -16,7 +16,9 @@ class MongoPushSettings(Settings):
     mongo_collection: str
 
 
-class MongoPushStep(TypedStep[MongoPushSettings, list[MarkdownDataContract], list[MarkdownDataContract]]):
+class MongoPushStep(
+    TypedStep[MongoPushSettings, list[MarkdownDataContract], list[MarkdownDataContract]]
+):
     """
     A step that pushes markdown data to a MongoDB collection.
     """

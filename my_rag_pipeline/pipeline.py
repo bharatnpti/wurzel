@@ -7,6 +7,7 @@ from pathlib import Path
 
 # Make sure the custom steps are in the python path
 import sys
+
 sys.path.append(str(Path(__file__).parent))
 
 from wurzel.utils import WZ
@@ -17,7 +18,10 @@ from wurzel.steps.manual_markdown import ManualMarkdownStep, ManualMarkdownSetti
 from wurzel.steps.splitter import SimpleSplitterStep, SplitterSettings
 from custom_steps.mongo_push_step import MongoPushStep, MongoPushSettings
 from custom_steps.mongo_fetch_step import MongoFetchStep, MongoFetchSettings
-from custom_steps.external_embedding_step import ExternalEmbeddingStep, ExternalEmbeddingSettings
+from custom_steps.external_embedding_step import (
+    ExternalEmbeddingStep,
+    ExternalEmbeddingSettings,
+)
 from wurzel.steps.qdrant.step import QdrantConnectorStep
 from wurzel.steps.qdrant.settings import QdrantSettings
 
@@ -56,7 +60,9 @@ if __name__ == "__main__":
     embedding = WZ(
         ExternalEmbeddingStep,
         ExternalEmbeddingSettings(
-            embedding_service_url=os.getenv("EMBEDDING_SERVICE_URL", "http://localhost:8080/embed"),
+            embedding_service_url=os.getenv(
+                "EMBEDDING_SERVICE_URL", "http://localhost:8080/embed"
+            ),
             api_key=os.getenv("EMBEDDING_API_KEY"),
         ),
     )
