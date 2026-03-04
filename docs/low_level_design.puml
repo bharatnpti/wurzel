@@ -1,0 +1,111 @@
+@startuml Low-Level Design - RAG Pipeline Detailed Flow
+!theme plain
+title Low-Level Design - RAG Pipeline Detailed Execution Flow
+
+participant "Main Script" as MS
+participant "WZ Pipeline Builder" as WZ
+participant "BaseStepExecutor" as BSE
+participant "ManualMarkdownStep" as MMS
+participant "SimpleSplitterStep" as SSS
+participant "MongoPushStep" as MPS
+participant "MongoFetchStep" as MFS
+participant "ExternalEmbeddingStep" as EES
+participant "QdrantConnectorStep" as QCS
+participant "MongoDB Client" as MDB
+participant "External API" as API
+participant "Qdrant Client" as QC
+
+== Pipeline Initialization ==
+MS -> MS: Import modules and setup sys.path
+MS -> WZ: Create ManualMarkdownStep with settings
+MS -> WZ: Create SimpleSplitterStep with settings
+MS -> WZ: Create MongoPushStep with settings
+MS -> WZ: Create MongoFetchStep with settings
+MS -> WZ: Create ExternalEmbeddingStep with settings
+MS -> WZ: Create QdrantConnectorStep with settings
+
+== Pipeline Assembly ==
+MS -> WZ: Build pipeline_part1 = source >> splitter >> mongo_push
+MS -> WZ: Build pipeline_part2 = mongo_fetch >> embedding >> qdrant
+
+== Pipeline Part 1: Document Ingestion ==
+MS -> BSE: Create executor context
+activate BSE
+
+BSE -> MMS: run(input: None)
+activate MMS
+MMS -> MMS: Read markdown files from ./data folder
+MMS -> MMS: Parse markdown content
+MMS --> BSE: Return list[MarkdownDataContract]
+deactivate MMS
+
+BSE -> SSS: run(input: list[MarkdownDataContract])
+activate SSS
+SSS -> SSS: Split text into chunks (max_size: 1024)
+SSS --> BSE: Return list[MarkdownDataContract]
+deactivate SSS
+
+BSE -> MPS: run(input: list[MarkdownDataContract])
+activate MPS
+MPS -> MPS: Initialize MongoDB connection
+MPS -> MPS: Convert documents to dict format
+MPS -> MDB: insert_many(documents)
+MDB --> MPS: Documents inserted
+MPS --> BSE: Return list[MarkdownDataContract]
+MPS -> MPS: finalize() - Close MongoDB connection
+deactivate MPS
+
+BSE --> MS: Pipeline Part 1 completed
+deactivate BSE
+
+== Pipeline Part 2: Embedding & Vector Storage ==
+MS -> BSE: Create new executor context
+activate BSE
+
+BSE -> MFS: run(input: None)
+activate MFS
+MFS -> MFS: Initialize MongoDB connection
+MFS -> MDB: find() - Query all documents
+MDB --> MFS: Return cursor of documents
+MFS -> MFS: Convert documents to MarkdownDataContract
+MFS --> BSE: Return list[MarkdownDataContract]
+MFS -> MFS: finalize() - Close MongoDB connection
+deactivate MFS
+
+BSE -> EES: run(input: list[MarkdownDataContract])
+activate EES
+loop For each document
+    EES -> EES: Prepare headers (with API key if available)
+    EES -> API: POST /embed with document text
+    API --> EES: Return embedding vector
+    EES -> EES: Create embedding result object
+end
+EES -> EES: Create DataFrame[EmbeddingResult]
+EES --> BSE: Return DataFrame[EmbeddingResult]
+deactivate EES
+
+BSE -> QCS: run(input: DataFrame[EmbeddingResult])
+activate QCS
+QCS -> QCS: Initialize Qdrant connection
+QCS -> QC: Store vectors in collection
+QC --> QCS: Vectors stored successfully
+QCS --> BSE: Return success status
+deactivate QCS
+
+BSE --> MS: Pipeline Part 2 completed
+deactivate BSE
+
+== Pipeline Completion ==
+MS -> MS: Print completion messages
+
+note right of MS
+  Key Implementation Details:
+  - Each step inherits from TypedStep
+  - Steps have typed input/output contracts
+  - Error handling in embedding step
+  - Resource cleanup in finalize() methods
+  - Sequential execution with two separate pipelines
+end note
+
+@enduml
+

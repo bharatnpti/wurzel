@@ -1,0 +1,32 @@
+@startuml High-Level Design - RAG Pipeline
+!theme plain
+title High-Level Design - RAG Pipeline System Architecture
+
+participant "Main Pipeline" as MP
+participant "Document Processing" as DP
+participant "MongoDB" as MDB
+participant "External Embedding Service" as EES
+participant "Qdrant Vector DB" as QDB
+
+== Pipeline Part 1: Document Ingestion ==
+MP -> DP: Read Markdown Files
+DP -> DP: Split into Chunks
+MP -> MDB: Store Documents
+MDB --> MP: Documents Stored
+
+== Pipeline Part 2: Embedding & Vector Storage ==
+MP -> MDB: Fetch Documents
+MDB --> MP: Documents Retrieved
+MP -> EES: Generate Embeddings
+EES --> MP: Embeddings Generated
+MP -> QDB: Store Vectors
+QDB --> MP: Vectors Stored
+
+note right of MP
+  The pipeline executes in two sequential parts:
+  1. Document ingestion and storage
+  2. Embedding generation and vector storage
+end note
+
+@enduml
+

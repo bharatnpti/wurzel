@@ -1,0 +1,91 @@
+@startuml Component Diagram - RAG Pipeline
+!theme plain
+title Component Diagram - RAG Pipeline Architecture
+
+package "Document Processing" {
+    [ManualMarkdownStep] as MMS
+    [SimpleSplitterStep] as SSS
+}
+
+package "Storage Layer" {
+    [MongoPushStep] as MPS
+    [MongoFetchStep] as MFS
+    [QdrantConnectorStep] as QCS
+}
+
+package "External Services" {
+    [ExternalEmbeddingStep] as EES
+}
+
+package "Framework" {
+    [WZ Pipeline Builder] as WZ
+    [BaseStepExecutor] as BSE
+    [TypedStep Base] as TS
+}
+
+package "Data Contracts" {
+    [MarkdownDataContract] as MDC
+    [EmbeddingResult] as ER
+}
+
+package "External Systems" {
+    [MongoDB] as MDB
+    [Qdrant Vector DB] as QDB
+    [External Embedding API] as API
+}
+
+' Inheritance relationships
+TS <|-- MMS
+TS <|-- SSS
+TS <|-- MPS
+TS <|-- MFS
+TS <|-- EES
+TS <|-- QCS
+
+' Data flow relationships
+MMS --> MDC
+SSS --> MDC
+MPS --> MDC
+MFS --> MDC
+EES --> ER
+QCS --> ER
+
+' External system connections
+MPS --> MDB
+MFS --> MDB
+QCS --> QDB
+EES --> API
+
+' Framework orchestration
+WZ --> MMS
+WZ --> SSS
+WZ --> MPS
+WZ --> MFS
+WZ --> EES
+WZ --> QCS
+BSE --> WZ
+
+note right of TS
+  TypedStep provides:
+  - run() method
+  - finalize() method
+  - Generic type parameters
+  - Common step behavior
+end note
+
+note right of WZ
+  Pipeline Builder:
+  - Composes steps
+  - Creates execution chains
+  - Manages step settings
+end note
+
+note right of BSE
+  Step Executor:
+  - Manages step lifecycle
+  - Handles data flow
+  - Provides execution context
+end note
+
+@enduml
+
